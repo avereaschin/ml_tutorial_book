@@ -1,0 +1,86 @@
+name: Publish dbt lineage docs
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "my_dbt_lab/**"
+      - ".github/workflows/dbt-docs-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - uses: actions/configure-pages@v5
+
+      - name: Install dbt
+        run: python -m pip install "dbt==2.0.20"
+
+      - name: Create in-memory DuckDB profile
+        env:
+          DBT_PROFILES_DIR: ${{ runner.temp }}/dbt-profiles
+        run: |
+          mkdir -p "$DBT_PROFILES_DIR"
+          cat > "$DBT_PROFILES_DIR/profiles.yml" <<'YAML'
+          my_dbt_lab:
+            target: pages
+            outputs:
+              pages:
+                type: duckdb
+                path: ":memory:"
+                threads: 1
+          YAML
+
+      - name: Install dbt packages
+        working-directory: my_dbt_lab
+        env:
+          DBT_PROFILES_DIR: ${{ runner.temp }}/dbt-profiles
+        run: dbt deps --use-v2-compatible-package-downloads
+
+      - name: Generate static docs
+        working-directory: my_dbt_lab
+        env:
+          DBT_PROFILES_DIR: ${{ runner.temp }}/dbt-profiles
+        run: dbt docs generate --output-dir site
+
+      - name: Verify lineage site and exclude row data
+        working-directory: my_dbt_lab
+        run: |
+          test -f site/index.html
+          test -f site/info_schema/v1/dbt.edges.parquet
+          if [ -d site/data ]; then
+            echo "Refusing to publish site/data because it may contain seed rows."
+            exit 1
+          fi
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: my_dbt_lab/site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

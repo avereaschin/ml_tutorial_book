@@ -1,0 +1,15 @@
+version: 2
+
+seeds:
+  - name: products
+    columns:
+      - name: product_id
+        description: "KDE: {{ doc('kde_product_id') }}"
+      - name: product_name
+        description: "KDE: {{ doc('kde_product_name') }}"
+      - name: category
+        description: "KDE: {{ doc('kde_product_category') }}"
+      - name: unit_price
+        description: "KDE: {{ doc('kde_product_unit_price') }}"
+      - name: unit_cost
+        description: "KDE: {{ doc('kde_product_unit_cost') }}"

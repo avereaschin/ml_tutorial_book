@@ -1,0 +1,26 @@
+{
+    "workbench.editorAssociations": {
+        "*.copilotmd": "vscode.markdown.preview.editor",
+        "*.parquet": "duckdb.dataFileViewer",
+        "*.csv": "duckdb.dataFileViewer",
+        "*.tsv": "duckdb.dataFileViewer",
+        "*.xlsx": "duckdb.dataFileViewer"
+    },
+    "duckdb.databases": [
+      {
+        "alias": "practice",
+        "type": "file",
+        "path": "./practice.duckdb",
+        "attached": false
+      },
+      {
+        "alias": "local_warehouse",
+        "type": "file",
+        "path": "f:\\GitHub Repo\\ml_tutorial_book\\my_dbt_lab\\local_warehouse.duckdb",
+        "readOnly": true,
+        "attached": false
+      }
+    ],
+    "duckdb.defaultDatabase": "local_warehouse"
+    
+}

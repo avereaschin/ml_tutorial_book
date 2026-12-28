@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: fct_sales
+    description: "Sales fact table feeding executive revenue reporting. Product rows are joined using the product_id KDE: {{ doc('kde_product_id') }}"
+    tests:
+      - dbt_utils.recency:                  # Model-level Timeliness test
+          arguments:
+            datepart: hour
+            field: order_timestamp
+            interval: 24
+    columns:
+      - name: order_id
+        tests:
+          - not_null                        # Completeness
+      - name: customer_name
+        tests:
+          - not_null                        # Completeness (catches orphan customer_id=999!)
+      - name: product_name
+        description: "KDE: {{ doc('kde_product_name') }}"
+      - name: category
+        description: "KDE: {{ doc('kde_product_category') }}"
+      - name: gross_revenue
+        description: "Calculated from quantity and the product's unit price. Unit-price KDE: {{ doc('kde_product_unit_price') }}"
+
+exposures:
+  - name: xyz_dashboard
+    label: XYZ Executive Sales Dashboard
+    type: dashboard
+    maturity: high
+    url: http://localhost:3000/dashboards/xyz
+    description: "Tracks daily gross revenue and order fulfillment by country."
+    depends_on:
+      - ref('fct_sales')
+    owner:
+      name: Data Team
+      email: data@example.com

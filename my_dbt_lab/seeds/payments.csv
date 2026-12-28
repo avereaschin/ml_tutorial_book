@@ -1,0 +1,5 @@
+payment_id,order_id,payment_method,amount_paid,payment_status,paid_at
+9001,5001,card,250.00,settled,2026-12-28 12:02:00
+9002,5002,paypal,340.00,settled,2026-12-28 13:32:00
+9003,5003,card,55.00,pending,2026-12-28 14:16:00
+9004,5005,card,65.00,refunded,2026-12-28 16:10:00
